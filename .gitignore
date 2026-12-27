@@ -42,3 +42,6 @@ Redact-checks*.json
 !/tests/header12.mp4
 !/tests/header14.mp4
 !/tests/header15.mp4
+
+# Generated static site
+/dist/

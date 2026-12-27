@@ -82,6 +82,19 @@ bash start.sh --test
 
 The [19-test suite](TESTING.md) covers video import, recognition, tracking, rendering, verification, cancellation and cleanup. It includes compressed message headers, a three-frame address and pixel comparisons against a matching recording with the private text omitted.
 
+## Deploy the public demo
+
+Import the repository into Vercel with the root directory set to `./`. Keep the build settings from [vercel.json](vercel.json). The build uses only the Python standard library and needs no API keys or environment variables.
+
+To preview the same static build locally, run
+
+```bash
+python3 scripts/build_site.py
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Open [the preview](http://127.0.0.1:8080/). Visitors can compare the example footage, inspect tracking, download the verification report and get the local editor. Personal video processing stays on the user's device. The hosted site has no upload endpoint.
+
 ## Acknowledgments
 
 [Python](https://www.python.org/), [NumPy](https://numpy.org/), [Pillow](https://python-pillow.org/), [FFmpeg and ffprobe](https://ffmpeg.org/) and [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) are installed separately. [Inkscape](https://inkscape.org/) and Inter are used to regenerate the fictional customer recording. The bundled [DM Sans](web/dm-sans-OFL.txt) and [DM Mono](web/dm-mono-OFL.txt) fonts include their SIL Open Font Licenses.
