@@ -2,7 +2,14 @@
 
 [Back to the project](../README.md)
 
-## Run on Windows 11 with WSL Ubuntu
+## Open the hosted dashboard
+
+1. In desktop Chrome or Edge, choose **Go to dashboard**, then **Choose video**. You can also drop an MP4 or WebM onto the player. The site loads the scanner into the browser and keeps the recording on your device.
+2. Review each match. For a brief address try **Detect → Rescan video → Every frame**. Use a solid manual mask over anything the scanner missed.
+3. Choose **Export**, check the rendered video and save it before closing or refreshing. This workspace lives in the current tab. If MP4 encoding is unavailable, the dashboard can offer WebM. Keeping audio depends on browser codec support.
+4. To try the tools first, choose **Explore example** from the landing page. The example opens with a saved scan. You can edit it or run detection again.
+
+## Optional desktop setup on Windows 11 with WSL Ubuntu
 
 1. Extract the whole ZIP to a normal folder such as Downloads. Open the folder containing `Start-Redact.cmd`.
 2. Double-click **Start-Redact.cmd**. It expects a WSL distribution named Ubuntu. If the first run offers to install packages, press **Y** to install the listed dependencies in Ubuntu. That step needs internet. Subsequent editing runs locally.

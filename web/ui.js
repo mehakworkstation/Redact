@@ -37,6 +37,7 @@ function modal(title,html,actions=[]){
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let token;
 async function api(path,body,headers={}){
+ if(window.RedactBrowser)return window.RedactBrowser.request(path,body);
  const opts={};
  if(body!==undefined){
   opts.method='POST';opts.headers={'X-Redact':token,...headers};opts.body=body instanceof File?body:JSON.stringify(body)

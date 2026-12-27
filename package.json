@@ -1,0 +1,11 @@
+{
+  "name": "redact-browser",
+  "private": true,
+  "scripts": {"build": "python3 scripts/build_site.py"},
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "mediabunny": "1.30.0",
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.0.0"
+  }
+}

@@ -45,3 +45,4 @@ Redact-checks*.json
 
 # Generated static site
 /dist/
+/node_modules/

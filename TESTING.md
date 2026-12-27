@@ -1,6 +1,19 @@
 # Redact verification
 
-## Reproduction
+## Hosted dashboard
+
+Build and start the static preview as described in the [README](README.md#deploy-the-dashboard). In a second terminal with a local Chrome or Chromium executable, run
+
+```bash
+npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.53.2
+CHROME_BIN=/path/to/chrome node tests/browser.cjs
+```
+
+The browser test follows the dashboard link and selects a synthetic email-header clip. It checks automatic detection, a drawn mask, undo and redo, deletion, export, decoded-frame checks, OCR, the downloaded file checksum, closing a project, opening the example and cancelling a rescan. The test fails on page errors, requests to the local Python API, ZIP requests, external requests or non-GET requests.
+
+For additional coverage, import `tests/header12.mp4` for the dark header and `tests/header15.mp4` for an address visible on only three frames. The latter requires **Rescan video → Every frame**. The fixture names refer to text size.
+
+## Desktop reproduction
 
 Run `python3 tests/test_redact.py` in the extracted project folder. The tests launch a disposable server on loopback, import the sample via HTTP, process the media and remove their projects. They use the installed OCR and media binaries, so exact timings, match counts and compressed MP4 bytes can differ across installations.
 

@@ -67,21 +67,23 @@ function highlight(box,tag){
  Object.assign($('selection').style,{left:x/m.w*100+'%',top:y/m.h*100+'%',width:w/m.w*100+'%',height:h/m.h*100+'%'});
  $('tag').style.top=y/m.h*screenEl.clientHeight<27?'100%':'-26px';set('tag',tag)
 }
-function paint(){
- if(!m)return;
- if(video.readyState>=2&&!video.seeking){
-  ctx.drawImage(video,0,0,m.w,m.h);
-  if(!original){
+function applyMasks(ctx,video,tracks,frame){
    for(const kind of ['blur','solid'])for(const t of tracks){
     if(!visible(t,frame)||t.style!==kind)continue;
     const b=area(t,frame);
     if(kind==='solid'){ctx.fillStyle=t.color;ctx.fillRect(...b)}
     else{
      ctx.save();ctx.beginPath();ctx.rect(...b);ctx.clip();ctx.filter='blur(14px)';
-     const [x,y,w,h]=b;ctx.drawImage(video,x-32,y-32,w+64,h+64,x-32,y-32,w+64,h+64);ctx.restore()
+     const [x,y,w,h]=b,sx=(video.videoWidth||video.width)/m.w,sy=(video.videoHeight||video.height)/m.h;
+     ctx.drawImage(video,(x-32)*sx,(y-32)*sy,(w+64)*sx,(h+64)*sy,x-32,y-32,w+64,h+64);ctx.restore()
     }
    }
-  }
+}
+function paint(){
+ if(!m)return;
+ if(video.readyState>=2&&!video.seeking){
+  ctx.drawImage(video,0,0,m.w,m.h);
+  if(!original)applyMasks(ctx,video,tracks,frame);
  }
  const s=selected();
  highlight(!original&&video.paused?(outline||(s&&visible(s,frame)?area(s,frame):null)):null,outline?'Manual':s?.kind||'');
@@ -360,27 +362,28 @@ $('lanes').onpointermove=e=>{if(e.target.hasPointerCapture(e.pointerId))scrub(e)
 window.addEventListener('resize',()=>{if(m)timeline()});
 function editor(data){
  project=data.id;m=data.meta;tracks=data.tracks;terms=data.terms;frame=0;selection=tracks[0]?.id;pan=[0,0];$('zoom').value=100;
- sessionStorage.setItem('redactProject',project);
+ if(!window.RedactBrowser)sessionStorage.setItem('redactProject',project);
  history.replaceState(null,'','/editor');
  set('filename',data.name);set('duration',clock(m.frames));
  for(const id of ['screen','fileInfo','playerStatus','needle'])show(id);
  set('clipName',data.name);set('specs',m.w+' × '+m.h+' · '+m.fps+' fps · '+clock(m.frames));
- set('workspaceLabel','Close recording');set('fileNote','Download your export before closing this recording.');
+ set('workspaceLabel','Close recording');set('fileNote',window.RedactBrowser?'Download your export before closing or refreshing this tab.':'Download your export before closing this recording.');
  show('empty',false);show('mute',m.audio);
  video.muted=false;$('mute').innerHTML=icon('sound');
  canvas.width=m.w;canvas.height=m.h;
- video.src='/api/'+project+'/clip.mp4';thumbs.src='/api/'+project+'/strip.jpg';
+ video.src=data.clip||'/api/'+project+'/clip.mp4';thumbs.src=data.strip||'/api/'+project+'/strip.jpg';
  motionTab(false);past=[];future=[];expanded='';switchTab(selected()?.kind==='Manual'?'manual':'auto');scaleTimeline(1);layout();
- if(!tracks.length)toast('No matches. Try Rescan video or draw a manual mask. Review before sharing.')
+ if(data.example)toast('Opened the saved sample scan. Use Rescan video to run detection again.');
+ else if(!tracks.length)toast('No matches. Try Rescan video or draw a manual mask. Review before sharing.')
 }
 function showImport(){
- clearTimeout(saveTimer);dirty=false;sessionStorage.removeItem('redactProject');
+ clearTimeout(saveTimer);dirty=false;if(!window.RedactBrowser)sessionStorage.removeItem('redactProject');
  video.pause();original=false;show('originalFlag',false);m=null;tracks=[];project='';video.removeAttribute('src');video.load();ctx.clearRect(0,0,canvas.width,canvas.height);
  for(const id of ['screen','fileInfo','playerStatus','needle','mute','selection'])show(id,false);
  for(const id of ['ruler','laneNames','rows'])$(id).replaceChildren();
  film.width=1;thumbs.removeAttribute('src');
  selection=null;terms=[];past=[];future=[];frame=0;
- set('filename','New recording');set('workspaceLabel','Import video');set('fileNote','MP4, MOV, WebM, MKV or AVI · Up to 2 minutes and 200 MB.');
+ set('filename','New recording');set('workspaceLabel','Import video');set('fileNote',window.RedactBrowser?'MP4 or WebM · Up to 2 minutes and 200 MB. Use desktop Chrome or Edge.':'MP4, MOV, WebM, MKV or AVI · Up to 2 minutes and 200 MB.');
  set('timecode','00:00.00');set('duration','00:00.00');switchTab('media');scaleTimeline(1);
  show('empty');history.replaceState(null,'','/editor')
 }
@@ -408,7 +411,8 @@ async function operate(op,payload={}){
   save();await saveQueue;
   if(op==='upload'||op==='example'){
    project=(await api(op,payload,op==='upload'?{'X-Name':encodeURIComponent(payload.name)}:{})).id;
-   sessionStorage.setItem('redactProject',project);history.replaceState(null,'','/editor')
+   if(!window.RedactBrowser)sessionStorage.setItem('redactProject',project);
+   history.replaceState(null,'','/editor')
   }else if(op!=='resume')await api(project+'/'+op,payload);
   $('cancelJob').disabled=false;
   click('cancelJob',async()=>{$('cancelJob').disabled=true;set('cancelJob','Cancelling…');await api(project+'/cancel',{}).catch(()=>{})});
@@ -425,7 +429,8 @@ async function operate(op,payload={}){
    if(op==='scan'){
     selection=(tracks.find(t=>t.kind==='Custom')||tracks[0])?.id;
     switchTab(selected()?.kind==='Manual'?'manual':'auto');
-    toast('Found '+tracks.filter(t=>t.kind!=='Manual').length+' text tracks. Review before sharing.')
+    const count=tracks.filter(t=>t.kind!=='Manual').length;
+    toast('Found '+count+' text track'+(count===1?'':'s')+'. Review before sharing.')
    }else toast(selected()?.gaps?'Tracking stopped at a weak match. Check the mask range.':'Tracking finished. Preview the motion.');
    changed()
   }
@@ -457,25 +462,26 @@ click('export',()=>{
  video.pause();
  const blur=tracks.some(t=>t.enabled&&t.style==='blur');
  const gaps=tracks.filter(t=>t.enabled&&(t.gaps||t.confidence<65)).length;
- modal('Export video','<p>MP4 &nbsp;·&nbsp; '+m.w+' × '+m.h+' &nbsp;·&nbsp; 24 fps &nbsp;·&nbsp; '+tracks.filter(t=>t.enabled).length+' masks</p>'+
+ const format=m.format||'MP4';
+ modal('Export video','<p>'+format+' &nbsp;·&nbsp; '+m.w+' × '+m.h+' &nbsp;·&nbsp; 24 fps &nbsp;·&nbsp; '+tracks.filter(t=>t.enabled).length+' masks</p>'+
  (blur?'<p>Blur can leave information readable. Use solid masks for sensitive data.</p>':'')+
  (gaps?'<p>'+gaps+' tracks have weak matches or gaps. Check their timing.</p>':'')+
- (m.audio?'<label><input type="checkbox" id="audio">Keep original audio (not redacted)</label>':'')+
+ (m.audio&&m.keepAudio!==false?'<label><input type="checkbox" id="audio">Keep original audio (not redacted)</label>':m.audio?'<p>This browser can only export this clip without audio.</p>':'')+
  '<label for="verify">Scan exported text again</label><select id="verify"><option value="sample">Sample 4 frames per second</option><option value="all">Every frame · slowest</option><option value="off">Skip text scan</option></select><p>Each frame is decoded and checked inside solid masks. Text recognition can miss details. Review the final video yourself.</p>',
- [['Cancel'],['Render MP4',()=>operate('export',{tracks,terms,audio:!!$('audio')?.checked,verify:$('verify').value==='sample'?true:$('verify').value==='all'?'all':false}),'primary']])
+ [['Cancel'],['Render '+format,()=>operate('export',{tracks,terms,audio:!!$('audio')?.checked,verify:$('verify').value==='sample'?true:$('verify').value==='all'?'all':false}),'primary']])
 });
 function result(r){
  const findings=r.ocrFindings,flag=r.flaggedFrames;
  const first=Math.min(flag[0]??Infinity,findings[0]?.frame??Infinity);
  const markers=[...new Set([...flag,...findings.map(hit=>hit.frame)])].sort((a,b)=>a-b);
  const jumps=markers.length?'<div class="checks">'+markers.slice(0,14).map(n=>'<button data-frame="'+n+'" class="outline">'+clock(n)+'</button>').join('')+'</div><p>Choose a time to inspect it in the editor. The full list is in the report.</p>':'';
- const url='/api/'+project+'/export.mp4?v='+r.sha256;
+ const url=window.RedactBrowser?.outputURL||'/api/'+project+'/export.mp4?v='+r.sha256;
  modal(isFinite(first)?'Check this export':'Export ready',
  '<video controls playsinline src="'+url+'"></video><p>'+r.framesDecoded+' frames decoded · '+r.solidFrameChecks+' solid-mask checks · '+flag.length+' frames flagged.</p>'+
  (r.skippedInteriors?'<p>'+r.skippedInteriors+' tiny or overlapping mask interiors skipped.</p>':'')+
  (r.ocrSampleFrames?'<p>'+findings.length+' possible text matches in '+r.ocrSampleFrames+' sampled frames.</p>':'')+
  jumps+'<p>'+(r.audioIncluded?'Unredacted audio included. ':'Audio removed. ')+'Review before sharing.</p>'+
- '<div class="foot"><a id="reportLink" download="Redact-checks.json">Report</a><a class="btn primary" href="'+url+'" download="Redacted.mp4">Download MP4</a></div>',
+ '<div class="foot"><a id="reportLink" download="Redact-checks.json">Report</a><a class="btn primary" href="'+url+'" download="Redacted.'+(r.format||'MP4').toLowerCase()+'">Download '+(r.format||'MP4')+'</a></div>',
  [['Back to editor',()=>{if(isFinite(first))seek(first)}]]);
  $('dialogContent').querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>{$('modal').close();seek(Number(b.dataset.frame))});
  $('reportLink').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(r,null,2));
@@ -491,7 +497,7 @@ click('example',()=>operate('example'));
 click('workspace',()=>{
  if(!m)return $('file').click();
  video.pause();
- modal('Close this recording?','<p>This removes the local editing copy, current edits and working export. Download your MP4 first. Your original file stays untouched.</p>',[['Keep editing'],['Close & delete',clearProject,'primary']])
+ modal('Close this recording?','<p>This removes the local editing copy, current edits and working export. Download your video first. Your original file stays untouched.</p>',[['Keep editing'],['Close & delete',clearProject,'primary']])
 });
 window.ondragover=e=>{e.preventDefault();if(!m&&!busy)document.querySelector('.importCard').classList.add('drag')};
 window.ondragleave=()=>document.querySelector('.importCard').classList.remove('drag');
@@ -510,12 +516,15 @@ window.onkeydown=e=>{
  if(key==='delete'&&selected())$('deleteMask').click()
 };
 window.onkeyup=e=>{if(e.key.toLowerCase()==='v')compare(false)};
+if(window.RedactBrowser)window.addEventListener('beforeunload',e=>{
+ if(m||busy){e.preventDefault();e.returnValue=''}
+});
 window.addEventListener('pagehide',()=>{video.pause();if(dirty&&!busy)save()});
 controls();
 (async function init(){
  try{
   token=(await api('session')).key;
-  const id=sessionStorage.getItem('redactProject');
+  const id=!window.RedactBrowser&&sessionStorage.getItem('redactProject');
   if(location.search.includes('example')){if(id){project=id;await operate('resume');if(!m){await operate('example');return}modal('Open example?', '<p>Keep this recording open or close and delete its working files to try the example.</p>', [['Keep editing'],['Close & try example',async()=>{await clearProject();await operate('example')},'primary']])}else await operate('example')}
   else if(id){project=id;await operate('resume')}
   else showImport()
