@@ -1,0 +1,44 @@
+# Python environments and local tools
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+*.log
+*.pem
+*.key
+.vercel/
+
+# Local recordings, working copies and export reports
+uploads/
+recordings/
+exports/
+tmp/
+*.zip
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+*.m4v
+*.wav
+*.m4a
+*.mp3
+Redact-checks*.json
+
+# Only these synthetic videos belong in source control
+!/samples/Customers.mp4
+!/samples/Redacted.mp4
+!/samples/Compare.mp4
+!/tests/blank.mp4
+!/tests/header12.mp4
+!/tests/header14.mp4
+!/tests/header15.mp4

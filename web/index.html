@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.svg"><link rel="preload" as="font" type="font/ttf" href="/DMSans_400Regular.ttf" crossorigin>
+<link rel="stylesheet" href="/common.css"><link rel="stylesheet" href="/home.css"><title>Redact — Private screen recordings</title></head>
+<body>
+<main>
+<section id="hero">
+<canvas id="wave" aria-hidden="true"></canvas>
+<header><a class="brand" href="/"><span class="mark"><i></i><i></i><i></i></span>Redact</a>
+<nav><a href="#preview">Preview</a><a href="#how">How it works</a><a href="#examples">Examples</a></nav>
+<div class="end"><span class="local">Runs locally</span><button id="theme" data-i="sun" aria-label="Toggle light and dark theme"></button></div></header>
+<div class="pitch"><h1>Share the screen.<br>Keep the secrets.</h1>
+<p>Cover private details in your screen recordings.</p>
+<div class="actions"><a class="btn hot" href="/editor">Launch Redact</a><a class="btn glass" href="/editor?example">Explore example</a></div></div>
+<div class="fan" aria-label="Explore the sample recording">
+<a class="glass" href="#preview" aria-label="Play the 5 second example" id="playCard">5 sec<span class="circ" data-i="play"></span><span class="line"></span></a>
+<a class="glass" href="#motion" aria-label="See how one of six emails is tracked">6 emails<span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span></a>
+<a class="glass" href="/editor?example" aria-label="Edit all eight sample masks"><span class="ring">8<small>Masks</small></span></a>
+<a class="glass" href="#preview" id="phones" aria-label="Jump to both phone numbers">2 phones<span class="pulse" aria-hidden="true"></span></a>
+<a class="glass" href="#report" aria-label="Review checks on 120 sample frames">120 frames<span class="circ" data-i="check"></span><span class="ticks"></span></a>
+</div></section>
+<section id="preview" class="center block">
+<h2>See what changed.</h2><p>Drag the divider across the original and the exported recording.</p>
+<div class="glass demo">
+<div id="compare"><video muted playsinline preload="auto" id="sample" src="/demo/Compare.mp4" hidden></video>
+<canvas width="1280" height="720" id="split" aria-label="Original on the left, masked video on the right"></canvas>
+<div id="divider"><span>‹ ›</span></div><input type="range" min="0" max="100" value="54" id="divide" aria-label="Show more of the original"></div>
+<div class="transport"><button id="playDemo" data-i="play" aria-label="Play or pause comparison"></button><output id="stamp">0.00</output><input type="range" id="seekDemo" min="0" max="119" value="0" aria-label="Sample frame"><span>5.00</span></div>
+</div><small>Customers.mp4 &nbsp; / &nbsp; Fictional contacts</small>
+</section>
+<section id="motion" class="block pair">
+<div><span class="over">01 / Motion</span><h2>Even when the page scrolls.</h2><p>Follow the first email as the customer list moves. Switch to a fixed box to see exactly where the address slips out.</p>
+<div class="glass choice"><button id="moving" aria-pressed="true">Follow email</button><button id="fixed" aria-pressed="false">Fixed box</button></div></div>
+<div class="glass lab"><div class="cap"><span>Email 01</span><output id="frameNo">Frame 48</output></div>
+<canvas width="650" height="335" id="crop" aria-label="Enlarged sample email and its mask"></canvas>
+<div class="transport"><button id="run" aria-label="Replay scroll" data-i="play"></button><input id="scrub" type="range" min="0" max="95" value="48" aria-label="Scroll through motion example"></div>
+</div></section>
+<section id="report" class="block pair">
+<div class="glass audit"><div class="cap"><span>Redacted.mp4</span><span class="local">Sample report</span></div>
+<div class="meter"><div class="ring">120<small>Frames decoded</small></div></div>
+<dl><dt>Solid mask checks</dt><dd>900</dd><dt>Frames flagged</dt><dd>0</dd><dt>Frames scanned for text</dt><dd>21</dd></dl></div>
+<div><span class="over">02 / Verification</span><h2>Check the file you’ll share.</h2><p>Redact opens the finished MP4 and checks inside solid masks on every frame. Run a second text scan to find possible misses and jump back to the flagged times.</p><p class="fine">These are results from the five-second example. Always review your own export before sharing.</p>
+<a download="Redact-sample-checks.json" href="/demo/Checks.json" class="link">Download sample report <i data-i="arrow"></i></a></div></section>
+<section class="block center" id="how"><h2>From recording to export.</h2><p>Choose a step to see the controls you’ll use.</p>
+<div class="steps">
+<button class="glass" aria-pressed="true" data-note="Choose a file or drop it in the player. Redact reads clips up to 2 minutes and 200 MB on this computer."><small>01</small><i data-i="media"></i>Import</button>
+<button class="glass" aria-pressed="false" data-note="Open Detect to review email and phone matches. Use Custom text to search for names and phrases."><small>02</small><i data-i="search"></i>Detect</button>
+<button class="glass" aria-pressed="false" data-note="Select a mask, adjust its timing and padding, then step through the clip. Use Manual to draw over anything the scan missed."><small>03</small><i data-i="box"></i>Refine</button>
+<button class="glass" aria-pressed="false" data-note="Choose Export, select the text check and render the MP4. Play it back, inspect any warnings and download the video and report."><small>04</small><i data-i="upload"></i>Export</button>
+</div><p id="stepNote" aria-live="polite"></p></section>
+<section class="block pair" id="examples">
+<div><h2>What are you sharing?</h2><p>Try each edit on the same customer recording.</p>
+<div class="examples"><button data-case="0" aria-pressed="true">Customer walkthrough <i data-i="right"></i></button><button data-case="1" aria-pressed="false">Support ticket <i data-i="right"></i></button><button data-case="2" aria-pressed="false">Product demo <i data-i="right"></i></button></div></div>
+<div class="glass recipe"><small id="method"></small><div id="snippet"></div><p id="instruction"></p><a class="link" href="/editor?example">Open example <i data-i="arrow"></i></a></div>
+</section>
+<section id="privacy" class="block pair"><h2>Before you share.</h2><div>
+<details open><summary>Where does the video go?</summary><p>The editor sends the file to a local service on this computer. Media → Close recording removes its temporary working files. Your original and anything you download stay in place.</p></details>
+<details><summary>What can the scan miss?</summary><p>Small, fast-moving or low-contrast text can slip through. The scanner reads English text. Use custom phrases and manual masks, then inspect the entire export.</p></details>
+<details><summary>Does it remove voices?</summary><p>Exports are silent by default. Keep original audio includes the full soundtrack, including any private speech.</p></details>
+<details><summary>Should I blur private text?</summary><p>Use a solid box. Blur can leave letters readable. Add padding and review the frames where a detail first appears and disappears.</p></details>
+</div></section>
+<section id="launch" class="block center"><h2>Ready for a closer look?</h2><div class="actions"><a class="btn hot" href="/editor">Launch Redact</a><a class="btn glass" href="/editor?example">Explore example</a></div></section>
+</main>
+<footer><a class="brand" href="#hero"><span class="mark"><i></i><i></i><i></i></span>Redact</a><a href="#privacy">Privacy</a><a href="#hero">Back to top ↑</a></footer>
+<div id="toast" role="status" hidden></div>
+<script src="/ui.js"></script><script src="/wave.js"></script><script src="/home.js"></script>
+</body></html>

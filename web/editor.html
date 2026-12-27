@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workspace — Redact</title>
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/common.css"><link rel="stylesheet" href="/editor.css"></head>
+<body>
+<header><a class="brand" href="/" title="Return to Redact"><span class="mark"><i></i><i></i><i></i></span>Redact</a>
+
+<span id="filename">New recording</span>
+<button id="export" class="primary" disabled>Export <i data-i="arrow"></i></button></header>
+<input type="file" hidden id="file" accept="video/*,.mkv,.avi,.mov,.webm,.mp4">
+<main id="editor">
+<aside id="library">
+<div class="tabs"><button id="media" class="on"><i data-i="media"></i>Media</button><button id="auto"><i data-i="search"></i>Detect</button><button id="manual"><i data-i="pen"></i>Manual</button></div>
+<div id="scroll">
+<div id="mediaPane"><h2>Media</h2>
+<div id="fileInfo" hidden><canvas id="poster" width="320" height="180"></canvas><h3 id="clipName"></h3><p id="specs"></p></div>
+<button id="workspace" class="outline wide"><i data-i="folder"></i><span id="workspaceLabel">Import video</span></button>
+<p class="note" id="fileNote">MP4, MOV, WebM, MKV or AVI<br>Up to 2 minutes and 200 MB.</p>
+<div class="secure"><i data-i="lock"></i>Processed on this device</div>
+</div>
+<div id="detected" hidden><h2>Detections</h2><div id="categories"></div>
+<button class="outline wide" id="custom"></button><button class="wide" id="rescan"><i data-i="search"></i>Rescan video</button></div>
+<div id="manualPane" hidden><h2>Manual masks</h2><button id="draw" class="outline wide">Draw mask</button><p class="note">Drag across the video. Move or resize the box at another time to set a keyframe.</p><div id="manList"></div></div></div>
+<div id="reviewPane"><button id="review" class="wide">Review next<i data-i="right"></i></button></div></aside>
+<section id="viewer"><div class="cap"><h2>Player</h2><span id="playerStatus" title="Video loaded" hidden></span></div>
+<div id="stage"><div id="empty" class="importCard">
+<i data-i="file"></i><h2>Drop a recording here</h2><div><button class="primary" id="choose">Choose video</button>
+<button id="example" class="outline">Try example</button></div></div>
+<div id="screen" hidden><video id="source" playsinline preload="auto" hidden></video><canvas id="display"></canvas>
+<div id="selection" hidden><span id="tag"></span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+<span id="hint" hidden></span><span id="originalFlag" hidden>Original</span></div>
+
+<div id="controls"><div>
+<button id="play" class="icon" data-i="play" title="Play or pause (Space)" aria-label="Play or pause"></button><button id="prev" class="icon" data-i="prev" title="Previous frame (←)" aria-label="Previous frame"></button><button id="next" class="icon" data-i="next" title="Next frame (→)" aria-label="Next frame"></button>
+<span id="timecode">00:00.00</span><span class="dim"> / </span><span id="duration">00:00.00</span></div>
+<div><button class="icon" id="original" data-i="eye" title="Hold to see original (V)" aria-label="Hold for original"></button>
+<button class="icon" id="mute" title="Toggle preview sound" aria-label="Preview sound" hidden></button><button class="icon" id="less" data-i="less" title="Zoom out" aria-label="Zoom out"></button><input id="zoom" type="range" min="100" max="300" value="100" step="10" title="Zoom in, then drag to pan" aria-label="Video zoom"><button class="icon" id="more" data-i="more" title="Zoom in" aria-label="Zoom in"></button><button id="full" data-i="full" class="icon" title="Fullscreen" aria-label="Fullscreen"></button></div></div></section>
+<aside id="inspector"><div class="cap"><h2 id="maskName">Inspector</h2><button class="icon" id="toggle" title="Turn mask on or off" hidden></button></div>
+<div id="noPick"><i data-i="box"></i><p id="noPickText">Select a mask to edit it here.</p></div>
+<div id="settings" hidden>
+<div class="tabs"><button id="maskTab" class="on">Mask</button><button id="motionTab">Motion</button></div>
+<div id="props">
+<div id="stylePane"><div class="seg"><button id="solid">Solid</button><button id="blur">Blur</button></div>
+<div id="colors"><label for="color">Color</label><label class="field"><input id="color" type="color" value="#080808"><span id="hex"></span></label></div>
+<p id="blurNote" class="note" hidden>Blur can leave text legible. Use solid for private details.</p>
+<div class="setting"><label for="pad">Padding</label><output id="px"></output></div><input type="range" id="pad" min="0" max="48" step="1" aria-label="Mask padding">
+</div>
+<div id="motionPane" hidden>
+<h3 id="keycount"></h3><p class="note">Move or resize the box at the playhead to set a keyframe. Redact fills in the positions between them.</p>
+<div class="duo"><button id="backKey">‹ Previous</button><button id="nextKey">Next ›</button></div>
+<button class="outline wide" id="freeze">Hold current position</button></div>
+<h3>Timing</h3>
+<div class="bounds"><label>Start (s)<input id="start" type="number" min="0" step=".01"></label><label>End (s)<input id="end" type="number" min="0" step=".01"></label></div>
+<div class="duo"><button id="setStart">Start here</button><button id="setEnd">End here</button></div>
+
+<button class="outline wide" id="follow"><i data-i="box"></i>Track region</button>
+<p class="note" id="trackNote" hidden>Tracking searches in both directions. Check the result when the clip cuts or scrolls.</p>
+</div></div></aside>
+<section id="timeline"><div class="bar">
+<button id="undo" class="icon" title="Undo (Ctrl+Z)" aria-label="Undo" data-i="undo"></button>
+<button id="redo" class="icon" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-i="redo"></button>
+<button class="icon" data-i="trash" title="Delete mask" aria-label="Delete mask" id="deleteMask"></button>
+<div class="spacer"></div><button id="shorter" class="icon" data-i="minus" aria-label="Zoom out timeline" title="Zoom out timeline"></button><input id="timelineZoom" type="range" min="1" step=".25" max="6" value="1" aria-label="Timeline zoom">
+<button id="longer" class="icon" data-i="plus" aria-label="Zoom in timeline" title="Zoom in timeline"></button></div>
+<div id="trackWindow"><div id="tracks">
+<div id="labels"><div></div><div class="videoLabel"><i data-i="media"></i>Video</div><div id="laneNames"></div></div>
+<div id="lanes"><div id="ruler"></div><canvas id="film"></canvas><div id="rows"></div><div id="needle" hidden></div></div>
+</div></div></section></main>
+<dialog id="modal"><div id="dialogContent"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/ui.js"></script><script src="/editor.js"></script>
+</body></html>

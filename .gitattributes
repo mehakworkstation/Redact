@@ -1,0 +1,11 @@
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.mp4 binary
+*.ttf binary
+*.gif binary
+*.css text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.txt text eol=lf

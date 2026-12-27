@@ -1,0 +1,14 @@
+{
+  "framesDecoded": 120,
+  "solidFrameChecks": 900,
+  "skippedInteriors": 0,
+  "flaggedFrames": [],
+  "blurTracks": 0,
+  "fps": 24,
+  "audioIncluded": false,
+  "masks": 8,
+  "version": 1,
+  "ocrSampleFrames": 21,
+  "ocrFindings": [],
+  "sha256": "1c8f2e555838d2835634967ddaf372b91095a5a8ca60e964e14982460433a807"
+}
